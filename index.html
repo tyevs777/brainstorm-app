@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BrainStorm — Build Your Idea</title>
+<style>
+  :root {
+    --bg: #0d0d1a;
+    --card: #131328;
+    --card-fg: #e8e8ff;
+    --border: #2a2a4a;
+    --accent: #7c6fff;
+    --accent2: #ff6fb0;
+    --accent3: #6fffd4;
+    --muted: #8888aa;
+    --text: #e8e8ff;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --glow: rgba(124, 111, 255, 0.35);
+    --glow2: rgba(255, 111, 176, 0.3);
+    --glow3: rgba(111, 255, 212, 0.25);
+  }
+
+  body.light-mode {
+    --bg: #f4f4ff;
+    --card: #ffffff;
+    --card-fg: #1a1a3a;
+    --border: #d0cff0;
+    --accent: #5a4dcc;
+    --accent2: #d9387e;
+    --accent3: #1a9e7e;
+    --muted: #7070a0;
+    --text: #1a1a3a;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --glow: rgba(90, 77, 204, 0.25);
+    --glow2: rgba(217, 56, 126, 0.2);
+    --glow3: rgba(26, 158, 126, 0.2);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; width: 100vw; height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* ── WELCOME ── */
+  #screen-welcome {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    background: radial-gradient(ellipse at 50% 60%, #1a0a2e 0%, #0d0d1a 70%);
+  }
+
+  .logo {
+    font-size: 3.5rem;
+    font-weight: 900;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    animation: logoPulse 4s ease-in-out infinite;
+  }
+
+  @keyframes logoPulse {
+    0%,100% { filter: brightness(1); }
+    50% { filter: brightness(1.3); }
+  }
+
+  .tagline {
+    color: var(--muted);
+    font-size: 1.1rem;
+    text-align: center;
+    max-width: 400px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 0.9rem 2.8rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 24px var(--glow), 0 0 48px var(--glow2);
+    transition: transform 0.2s, box-shadow 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .btn-primary:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 40px var(--glow), 0 0 80px var(--glow2);
+  }
+
+  /* Floating orbs background */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: drift linear infinite;
+  }
+  @keyframes drift {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0.4; }
+    50% { opacity: 0.7; }
+    100% { transform: translateY(-120px) rotate(360deg); opacity: 0.2; }
+  }
+
+  /* ── AUTH ── */
+  #screen-auth {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: radial-gradient(ellipse at 50% 60%, #1a0a2e 0%, #0d0d1a 70%);
+  }
+  .auth-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.2rem 2.5rem;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 0 40px rgba(124,111,255,0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+  .auth-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .auth-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); }
+  .auth-tab {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.5rem 1.2rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .auth-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .auth-input {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    font-size: 0.95rem;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+  .auth-input:focus { border-color: var(--accent); outline: none; }
+  .auth-input::placeholder { color: var(--muted); }
+  .auth-error { color: var(--danger); font-size: 0.8rem; min-height: 1rem; }
+  .auth-hint { color: var(--muted); font-size: 0.78rem; text-align: center; }
+  .auth-hint a { color: var(--accent); cursor: pointer; text-decoration: underline; }
+
+  /* ── MY BRAINSTORMS ── */
+  #screen-library {
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1.5rem;
+    overflow-y: auto;
+    background: radial-gradient(ellipse at 70% 20%, #1a0a2e 0%, #0d0d1a 70%);
+  }
+
+  .library-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 760px;
+    margin-bottom: 0.8rem;
+  }
+  .library-search-row {
+    display: flex;
+    gap: 0.6rem;
+    width: 100%;
+    max-width: 760px;
+    margin-bottom: 1.2rem;
+    flex-wrap: wrap;
+  }
+  .library-search {
+    flex: 1;
+    min-width: 160px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 0.55rem 1rem;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+  }
+  .library-search:focus { border-color: var(--accent); outline: none; }
+  .library-search::placeholder { color: var(--muted); }
+  .filter-chip {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    border-radius: 20px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .filter-chip:hover { border-color: var(--accent); color: var(--text); }
+  .filter-chip.on {
+    background: rgba(124,111,255,0.2);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .library-count {
+    font-size: 0.75rem;
+    color: var(--muted);
+    width: 100%;
+    max-width: 760px;
+    margin-bottom: 0.5rem;
+  }
+  .library-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .library-back {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    border-radius: 50px;
+    padding: 0.4rem 1.1rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .library-back:hover { color: var(--text); border-color: var(--accent); }
+
+  .library-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    width: 100%;
+    max-width: 760px;
+  }
+
+  .storm-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.2rem;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    animation: fadeIn 0.3s ease;
+  }
+  .storm-thumb {
+    width: 100%;
+    height: 70px;
+    border-radius: 10px;
+    margin-bottom: 0.7rem;
+    display: block;
+    background: var(--bg);
+  }
+  .storm-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 24px var(--glow);
+  }
+  .storm-card-title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.4rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: text;
+  }
+  .storm-card-title:hover { color: var(--accent); }
+  .rename-input {
+    background: var(--bg);
+    border: 1.5px solid var(--accent);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 0.2rem 0.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    width: 100%;
+    margin-bottom: 0.4rem;
+    outline: none;
+  }
+  .storm-card-meta {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+  }
+  .storm-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .storm-tag {
+    background: rgba(124,111,255,0.15);
+    border: 1px solid rgba(124,111,255,0.3);
+    border-radius: 20px;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.65rem;
+    color: #a89fff;
+  }
+  .storm-tag.pink { background: rgba(255,111,176,0.1); border-color: rgba(255,111,176,0.3); color: #ffa8d0; }
+  .storm-delete {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.7rem;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    opacity: 0;
+    transition: opacity 0.2s, color 0.2s;
+    padding: 0.2rem 0.4rem;
+    border-radius: 6px;
+  }
+  .storm-card:hover .storm-delete { opacity: 1; }
+  .storm-delete:hover { color: var(--danger); background: rgba(248,113,113,0.12); }
+
+  .library-empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 3rem 1rem;
+    font-size: 0.95rem;
+    width: 100%;
+    max-width: 760px;
+  }
+  .library-empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+  .library-loading {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  /* ── GRILL ME ── */
+  #screen-grill {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: radial-gradient(ellipse at 30% 40%, #0e0a28 0%, #0d0d1a 70%);
+  }
+
+  .grill-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    max-width: 600px;
+    width: 100%;
+    box-shadow: 0 0 40px rgba(124,111,255,0.15);
+  }
+
+  .grill-step {
+    display: none;
+    flex-direction: column;
+    gap: 1.5rem;
+    animation: fadeIn 0.4s ease;
+  }
+  .grill-step.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .step-question {
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--text);
+  }
+
+  .step-sub {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: -1rem;
+  }
+
+  /* Choice chips */
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .chip {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--card-fg);
+    border-radius: 50px;
+    padding: 0.5rem 1.1rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .chip:hover {
+    border-color: var(--accent);
+    background: rgba(124,111,255,0.12);
+    transform: scale(1.03);
+  }
+  .chip.selected {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, rgba(124,111,255,0.3), rgba(255,111,176,0.2));
+    color: #fff;
+    box-shadow: 0 0 12px var(--glow);
+  }
+
+  /* Dropdown */
+  .styled-select {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 0.6rem 1rem;
+    font-size: 0.95rem;
+    width: 100%;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .styled-select:focus { border-color: var(--accent); outline: none; }
+
+  /* Radio cards */
+  .radio-cards { display: flex; flex-direction: column; gap: 0.6rem; }
+  .radio-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.9rem 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .radio-card:hover { border-color: var(--accent); background: rgba(124,111,255,0.08); }
+  .radio-card.selected {
+    border-color: var(--accent2);
+    background: rgba(255,111,176,0.1);
+    box-shadow: 0 0 10px var(--glow2);
+  }
+  .radio-card input[type=radio] { margin-top: 2px; accent-color: var(--accent2); }
+  .radio-card-body { flex: 1; }
+  .radio-card-title { font-weight: 600; font-size: 0.95rem; }
+  .radio-card-desc { color: var(--muted); font-size: 0.8rem; margin-top: 0.2rem; }
+
+  /* Progress bar */
+  .progress-track {
+    background: var(--border);
+    border-radius: 50px;
+    height: 4px;
+    width: 100%;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.5s ease;
+  }
+
+  .btn-row { display: flex; justify-content: flex-end; gap: 0.8rem; }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 0.65rem 2rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+  .btn-next:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-next:not(:disabled):hover { transform: scale(1.04); }
+
+  .btn-back {
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 0.65rem 1.5rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .btn-back:hover { color: var(--text); }
+
+  /* ── BRAIN CANVAS ── */
+  #screen-brain {
+    position: relative;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #brain-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    cursor: grab;
+  }
+  #brain-canvas:active { cursor: grabbing; }
+
+  /* HUD */
+  .hud {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    right: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .hud-title {
+    font-size: 1rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hud-actions {
+    display: flex;
+    gap: 0.5rem;
+    pointer-events: all;
+  }
+  .hud-btn {
+    background: rgba(13,13,26,0.85);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: border-color 0.2s;
+  }
+  .hud-btn:hover { border-color: var(--accent); }
+
+  /* Tooltip */
+  .node-tooltip {
+    position: absolute;
+    background: rgba(13,13,26,0.95);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 0.8rem 1rem;
+    min-width: 180px;
+    max-width: 260px;
+    pointer-events: none;
+    display: none;
+    z-index: 100;
+    box-shadow: 0 0 20px var(--glow);
+  }
+  .node-tooltip.visible { display: block; }
+  .tooltip-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.4rem; }
+  .tooltip-body { color: var(--muted); font-size: 0.78rem; line-height: 1.5; }
+  .tooltip-actions {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+    pointer-events: all;
+  }
+  .tooltip-btn {
+    background: rgba(124,111,255,0.2);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 6px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .tooltip-btn:hover { background: rgba(124,111,255,0.4); }
+  .tooltip-btn.fork { border-color: var(--accent2); color: var(--accent2); background: rgba(255,111,176,0.1); }
+  .tooltip-btn.fork:hover { background: rgba(255,111,176,0.3); }
+
+  /* Strand panel */
+  .strand-panel {
+    position: absolute;
+    right: 1rem;
+    top: 4rem;
+    bottom: 1rem;
+    width: 280px;
+    background: rgba(13,13,26,0.9);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.2rem;
+    backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    z-index: 20;
+    overflow-y: auto;
+    transform: translateX(320px);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .strand-panel.open { transform: translateX(0); }
+  .panel-title { font-weight: 800; font-size: 0.9rem; color: var(--accent); }
+  .panel-close {
+    position: absolute;
+    top: 0.8rem;
+    right: 0.8rem;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+  .strand-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.7rem 0.9rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .strand-item:hover { border-color: var(--accent); }
+  .strand-item-title { font-size: 0.85rem; font-weight: 600; }
+  .strand-item-meta { font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* Bottom legend */
+  .brain-legend {
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    display: flex;
+    gap: 1.2rem;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .legend-label {
+    color: var(--muted);
+    font-size: 0.72rem;
+    display: flex;
+    align-items: center;
+  }
+</style>
+</head>
+<body>
+
+
+<!-- ── SCREEN 0: AUTH ── -->
+<div id="screen-auth" class="screen">
+  <div class="auth-box">
+    <div class="auth-title">🧠 BrainStorm</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-signin" onclick="switchAuthTab('signin')">Sign In</button>
+      <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+    <input class="auth-input" id="auth-email" type="email" placeholder="Email address" autocomplete="email"/>
+    <input class="auth-input" id="auth-password" type="password" placeholder="Password" autocomplete="current-password"/>
+    <div class="auth-error" id="auth-error"></div>
+    <button class="btn-primary" id="auth-submit" onclick="submitAuth()" style="width:100%;justify-content:center">Sign In</button>
+    <div class="auth-hint">By signing up you agree to keep your ideas awesome.</div>
+  </div>
+</div>
+
+<!-- -- SCREEN 1: WELCOME -- -->
+<div id="screen-welcome" class="screen">
+  <div class="orb" style="width:300px;height:300px;background:radial-gradient(circle,rgba(124,111,255,0.15),transparent);top:10%;left:5%;animation-duration:18s"></div>
+  <div class="orb" style="width:200px;height:200px;background:radial-gradient(circle,rgba(255,111,176,0.1),transparent);top:50%;right:10%;animation-duration:14s;animation-delay:-5s"></div>
+  <div class="orb" style="width:150px;height:150px;background:radial-gradient(circle,rgba(111,255,212,0.1),transparent);bottom:15%;left:30%;animation-duration:20s;animation-delay:-8s"></div>
+
+  <div class="logo">🧠 BrainStorm</div>
+  <p class="tagline">Turn scattered ideas into a living map of your mind. We'll ask the questions. You just think.</p>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center">
+    <button class="btn-primary" onclick="startGrill()">Start Building →</button>
+    <button class="btn-primary" style="background:transparent;border:2px solid var(--accent);box-shadow:0 0 16px var(--glow)" onclick="openMyBrainstorms()">🧠 My Brainstorms</button>
+  </div>
+  <button onclick="signOutUser()" style="margin-top:0.5rem;background:none;border:none;color:var(--muted);font-size:0.78rem;cursor:pointer;text-decoration:underline">Sign out</button>
+  <button id="welcome-theme-btn" onclick="toggleTheme()" style="position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:var(--text);border-radius:50%;width:36px;height:36px;font-size:1rem;cursor:pointer;transition:background 0.2s" title="Toggle light/dark">🌙</button>
+</div>
+
+<!-- ── SCREEN 1b: MY BRAINSTORMS ── -->
+<div id="screen-library" class="screen">
+  <div class="library-header">
+    <span class="library-title">🧠 My Brainstorms</span>
+    <button class="library-back" onclick="showScreen('screen-welcome')">← Back</button>
+  </div>
+  <div class="library-search-row">
+    <input class="library-search" id="lib-search" type="search" placeholder="🔍 Search titles, features, audience…" oninput="filterLibrary()" />
+    <select id="lib-sort" onchange="filterLibrary()" style="background:var(--card);border:1.5px solid var(--border);color:var(--text);border-radius:10px;padding:0.5rem 0.8rem;font-size:0.82rem;cursor:pointer;transition:border-color 0.2s" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+      <option value="newest">↓ Newest</option>
+      <option value="oldest">↑ Oldest</option>
+      <option value="nodes">⬡ Most nodes</option>
+      <option value="az">A → Z</option>
+    </select>
+    <button class="filter-chip" id="fc-ecommerce" onclick="toggleFilter('ecommerce')">🛒</button>
+    <button class="filter-chip" id="fc-saas" onclick="toggleFilter('saas')">☁️</button>
+    <button class="filter-chip" id="fc-mobile" onclick="toggleFilter('mobile')">📱</button>
+    <button class="filter-chip" id="fc-ai" onclick="toggleFilter('ai')">🤖</button>
+    <button class="filter-chip" id="fc-community" onclick="toggleFilter('community')">👥</button>
+  </div>
+  <div class="library-count" id="lib-count"></div>
+  <div id="library-body" class="library-loading">
+    <div class="spinner"></div> Loading…
+  </div>
+</div>
+
+<!-- ── SCREEN 2: GRILL ME ── -->
+<div id="screen-grill" class="screen">
+  <div class="grill-box">
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+
+    <!-- Step 0: What's the idea? -->
+    <div class="grill-step active" id="step-0">
+      <span class="step-label">🔥 Grill Me — Step 1 of 6</span>
+      <h2 class="step-question">What are you building?</h2>
+      <p class="step-sub">Pick the closest match — we'll refine it next.</p>
+      <div class="choices" id="idea-type">
+        <span class="chip" onclick="pickChip(this,'idea','ecommerce')">🛒 E-commerce Site</span>
+        <span class="chip" onclick="pickChip(this,'idea','saas')">☁️ SaaS Product</span>
+        <span class="chip" onclick="pickChip(this,'idea','mobile')">📱 Mobile App</span>
+        <span class="chip" onclick="pickChip(this,'idea','content')">📰 Content / Blog</span>
+        <span class="chip" onclick="pickChip(this,'idea','marketplace')">🏪 Marketplace</span>
+        <span class="chip" onclick="pickChip(this,'idea','tool')">🔧 Internal Tool</span>
+        <span class="chip" onclick="pickChip(this,'idea','game')">🎮 Game</span>
+        <span class="chip" onclick="pickChip(this,'idea','community')">👥 Community Platform</span>
+        <span class="chip" onclick="pickChip(this,'idea','ai')">🤖 AI-Powered App</span>
+        <span class="chip" onclick="pickChip(this,'idea','other')">✨ Something Else</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn-next" id="next-0" onclick="nextStep(0)" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 1: Who is it for? -->
+    <div class="grill-step" id="step-1">
+      <span class="step-label">🎯 Grill Me — Step 2 of 6</span>
+      <h2 class="step-question">Who is your main audience?</h2>
+      <p class="step-sub">Choose all that apply.</p>
+      <div class="choices" id="audience">
+        <span class="chip" onclick="toggleChip(this,'audience','consumers')">🙋 Everyday consumers</span>
+        <span class="chip" onclick="toggleChip(this,'audience','smb')">🏢 Small businesses</span>
+        <span class="chip" onclick="toggleChip(this,'audience','enterprise')">🏦 Enterprise / B2B</span>
+        <span class="chip" onclick="toggleChip(this,'audience','creators')">🎨 Creators / Artists</span>
+        <span class="chip" onclick="toggleChip(this,'audience','devs')">💻 Developers</span>
+        <span class="chip" onclick="toggleChip(this,'audience','niche')">🎯 Niche hobbyists</span>
+        <span class="chip" onclick="toggleChip(this,'audience','kids')">🧒 Families / Kids</span>
+        <span class="chip" onclick="toggleChip(this,'audience','healthcare')">🏥 Healthcare</span>
+        <span class="chip" onclick="toggleChip(this,'audience','edu')">📚 Students / Educators</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn-back" onclick="prevStep(1)">← Back</button>
+        <button class="btn-next" id="next-1" onclick="nextStep(1)" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Tech stack -->
+    <div class="grill-step" id="step-2">
+      <span class="step-label">⚙️ Grill Me — Step 3 of 6</span>
+      <h2 class="step-question">What's your tech comfort level?</h2>
+      <div class="radio-cards">
+        <label class="radio-card" onclick="pickRadio(this,'techLevel','nocode')">
+          <input type="radio" name="techLevel" value="nocode"/>
+          <div class="radio-card-body">
+            <div class="radio-card-title">🧩 No Code</div>
+            <div class="radio-card-desc">Webflow, Shopify, Squarespace — drag and done.</div>
+          </div>
+        </label>
+        <label class="radio-card" onclick="pickRadio(this,'techLevel','lowcode')">
+          <input type="radio" name="techLevel" value="lowcode"/>
+          <div class="radio-card-body">
+            <div class="radio-card-title">🔌 Low Code</div>
+            <div class="radio-card-desc">Bubble, Retool, Glide — logic without full coding.</div>
+          </div>
+        </label>
+        <label class="radio-card" onclick="pickRadio(this,'techLevel','frontend')">
+          <input type="radio" name="techLevel" value="frontend"/>
+          <div class="radio-card-body">
+            <div class="radio-card-title">🎨 Frontend Dev</div>
+            <div class="radio-card-desc">React / Vue / Svelte — I write JS but want a backend service.</div>
+          </div>
+        </label>
+        <label class="radio-card" onclick="pickRadio(this,'techLevel','fullstack')">
+          <input type="radio" name="techLevel" value="fullstack"/>
+          <div class="radio-card-body">
+            <div class="radio-card-title">🚀 Full-Stack</div>
+            <div class="radio-card-desc">Node, Python, Go, SQL — I own the whole thing.</div>
+          </div>
+        </label>
+      </div>
+      <div class="btn-row">
+        <button class="btn-back" onclick="prevStep(2)">← Back</button>
+        <button class="btn-next" id="next-2" onclick="nextStep(2)" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Core features -->
+    <div class="grill-step" id="step-3">
+      <span class="step-label">✨ Grill Me — Step 4 of 6</span>
+      <h2 class="step-question">What must it do on day one?</h2>
+      <p class="step-sub">Pick your top features — 3 or more.</p>
+      <div class="choices" id="features">
+        <span class="chip" onclick="toggleChip(this,'features','auth')">🔑 User accounts / login</span>
+        <span class="chip" onclick="toggleChip(this,'features','payments')">💳 Payments</span>
+        <span class="chip" onclick="toggleChip(this,'features','search')">🔍 Search</span>
+        <span class="chip" onclick="toggleChip(this,'features','notifications')">🔔 Notifications</span>
+        <span class="chip" onclick="toggleChip(this,'features','analytics')">📊 Analytics dashboard</span>
+        <span class="chip" onclick="toggleChip(this,'features','cms')">📝 Content management</span>
+        <span class="chip" onclick="toggleChip(this,'features','api')">🔗 Public API</span>
+        <span class="chip" onclick="toggleChip(this,'features','ai')">🤖 AI features</span>
+        <span class="chip" onclick="toggleChip(this,'features','collab')">👥 Real-time collab</span>
+        <span class="chip" onclick="toggleChip(this,'features','mobile')">📱 Mobile-first</span>
+        <span class="chip" onclick="toggleChip(this,'features','offline')">📶 Offline mode</span>
+        <span class="chip" onclick="toggleChip(this,'features','multilang')">🌍 Multi-language</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn-back" onclick="prevStep(3)">← Back</button>
+        <button class="btn-next" id="next-3" onclick="nextStep(3)" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Timeline -->
+    <div class="grill-step" id="step-4">
+      <span class="step-label">⏱ Grill Me — Step 5 of 6</span>
+      <h2 class="step-question">What's your launch window?</h2>
+      <select class="styled-select" id="timeline-select" onchange="pickSelect('timeline', this.value)">
+        <option value="">— Select a timeframe —</option>
+        <option value="asap">🚀 ASAP — ship a rough version fast</option>
+        <option value="1month">📅 1 month — a focused sprint</option>
+        <option value="3months">🗓 3 months — proper MVP</option>
+        <option value="6months">🏗 6 months — build it right</option>
+        <option value="year">🌱 1 year+ — long-term product</option>
+        <option value="exploring">🧭 Just exploring ideas for now</option>
+      </select>
+      <div class="btn-row">
+        <button class="btn-back" onclick="prevStep(4)">← Back</button>
+        <button class="btn-next" id="next-4" onclick="nextStep(4)" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 5: What matters most -->
+    <div class="grill-step" id="step-5">
+      <span class="step-label">💡 Grill Me — Step 6 of 6</span>
+      <h2 class="step-question">What's the ONE thing it must nail?</h2>
+      <p class="step-sub">This becomes your brain's core idea.</p>
+      <div class="radio-cards">
+        <label class="radio-card" onclick="pickRadio(this,'north','speed')">
+          <input type="radio" name="north" value="speed"/>
+          <div class="radio-card-body">
+            <div class="radio-card-title">⚡ Speed</div>
+            <div class="radio-card-desc">Faster than anything else out there.</div>
+          </div>
+        </label>
+        <label class="radio-card" onclick="pickRadio(this,'north','ux')">
+          <input type="radio" name="north" value="ux"/>
+          <div class="radio-card-body">
+            <div class="radio-card-title">✨ Experience</div>
+            <div class="radio-card-desc">So good it feels like magic.</div>
+          </div>
+        </label>
+        <label class="radio-card" onclick="pickRadio(this,'north','price')">
+          <input type="radio" name="north" value="price"/>
+          <div class="radio-card-body">
+            <div class="radio-card-title">💰 Price</div>
+            <div class="radio-card-desc">The cheapest or the most honest value.</div>
+          </div>
+        </label>
+        <label class="radio-card" onclick="pickRadio(this,'north','trust')">
+          <input type="radio" name="north" value="trust"/>
+          <div class="radio-card-body">
+            <div class="radio-card-title">🛡 Trust & Safety</div>
+            <div class="radio-card-desc">The one they know won't let them down.</div>
+          </div>
+        </label>
+        <label class="radio-card" onclick="pickRadio(this,'north','community')">
+          <input type="radio" name="north" value="community"/>
+          <div class="radio-card-body">
+            <div class="radio-card-title">🌟 Community</div>
+            <div class="radio-card-desc">The place people come back to for each other.</div>
+          </div>
+        </label>
+      </div>
+      <div class="btn-row">
+        <button class="btn-back" onclick="prevStep(5)">← Back</button>
+        <button class="btn-next" id="next-5" onclick="buildBrain()" disabled>Build My Brain 🧠</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SCREEN 3: BRAIN ── -->
+<div id="screen-brain" class="screen">
+  <canvas id="brain-canvas"></canvas>
+
+  <div class="hud">
+    <span class="hud-title">🧠 BrainStorm</span>
+    <div class="hud-actions">
+      <button class="hud-btn" onclick="addNewStrand()">+ New Strand</button>
+      <button class="hud-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle light/dark">🌙</button>
+      <button class="hud-btn" onclick="togglePanel()">≡ Strands</button>
+      <button class="hud-btn" onclick="resetZoom()">⊙ Reset</button>
+      <button class="hud-btn" id="save-btn" onclick="saveBrain()" style="border-color:#7c6fff;color:#a89fff">💾 Save</button>
+      <button class="hud-btn" onclick="goBack()">← New Idea</button>
+    </div>
+  </div>
+
+  <div class="node-tooltip" id="node-tooltip">
+    <div class="tooltip-title" id="tt-title"></div>
+    <div class="tooltip-body" id="tt-body"></div>
+    <div class="tooltip-actions">
+      <button class="tooltip-btn" onclick="editNode()">✏️ Edit</button>
+      <button class="tooltip-btn fork" onclick="forkNode()">⑂ Fork</button>
+      <button class="tooltip-btn" onclick="expandNode()">＋ Expand</button>
+    </div>
+  </div>
+
+  <div class="strand-panel" id="strand-panel">
+    <button class="panel-close" onclick="togglePanel()">✕</button>
+    <div class="panel-title">All Strands</div>
+    <div id="strand-list"></div>
+  </div>
+
+  <div class="brain-legend">
+    <span class="legend-label"><span class="legend-dot" style="background:var(--accent)"></span> Core Idea</span>
+    <span class="legend-label"><span class="legend-dot" style="background:var(--accent2)"></span> Feature</span>
+    <span class="legend-label"><span class="legend-dot" style="background:var(--accent3)"></span> Audience</span>
+    <span class="legend-label"><span class="legend-dot" style="background:var(--warn)"></span> Forked</span>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+const answers = {};
+let currentStep = 0;
+const totalSteps = 6;
+
+// Brain state
+let nodes = [];
+let edges = [];
+let hoveredNode = null;
+let selectedNode = null;
+let panX = 0, panY = 0;
+let scale = 1;
+let isPanning = false;
+let lastMouse = {x:0,y:0};
+let animFrame = 0;
+let particles = [];
+
+// Canvas
+let canvas, ctx;
+const W = () => canvas.width;
+const H = () => canvas.height;
+
+// ── GRILL ME LOGIC ──
+function startGrill() {
+  showScreen('screen-grill');
+}
+
+function goBack() {
+  showScreen('screen-welcome');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function updateProgress() {
+  const pct = (currentStep / totalSteps) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function pickChip(el, key, val) {
+  el.closest('.choices').querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[key] = val;
+  document.getElementById('next-' + currentStep).disabled = false;
+}
+
+function toggleChip(el, key, val) {
+  el.classList.toggle('selected');
+  if (!answers[key]) answers[key] = [];
+  if (el.classList.contains('selected')) {
+    answers[key].push(val);
+  } else {
+    answers[key] = answers[key].filter(v => v !== val);
+  }
+  const hasAny = document.querySelectorAll(`#step-${currentStep} .chip.selected`).length > 0;
+  document.getElementById('next-' + currentStep).disabled = !hasAny;
+}
+
+function pickRadio(el, key, val) {
+  el.closest('.radio-cards').querySelectorAll('.radio-card').forEach(r => r.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[key] = val;
+  document.getElementById('next-' + currentStep).disabled = false;
+}
+
+function pickSelect(key, val) {
+  answers[key] = val;
+  document.getElementById('next-' + currentStep).disabled = !val;
+}
+
+function nextStep(from) {
+  document.getElementById('step-' + from).classList.remove('active');
+  currentStep = from + 1;
+  document.getElementById('step-' + currentStep).classList.add('active');
+  updateProgress();
+}
+
+function prevStep(from) {
+  document.getElementById('step-' + from).classList.remove('active');
+  currentStep = from - 1;
+  document.getElementById('step-' + currentStep).classList.add('active');
+  updateProgress();
+}
+
+// ── BUILD BRAIN ──
+function buildBrain() {
+  updateProgress();
+  showScreen('screen-brain');
+  setTimeout(initBrain, 100);
+}
+
+const IDEA_LABELS = {
+  ecommerce:'E-commerce', saas:'SaaS', mobile:'Mobile App',
+  content:'Content/Blog', marketplace:'Marketplace', tool:'Internal Tool',
+  game:'Game', community:'Community', ai:'AI App', other:'Custom Idea'
+};
+const NORTH_ICONS = { speed:'⚡',ux:'✨',price:'💰',trust:'🛡',community:'🌟' };
+const FEATURE_LABELS = {
+  auth:'User Accounts', payments:'Payments', search:'Search',
+  notifications:'Notifications', analytics:'Analytics', cms:'Content Mgmt',
+  api:'Public API', ai:'AI Features', collab:'Real-time Collab',
+  mobile:'Mobile-First', offline:'Offline Mode', multilang:'Multi-Language'
+};
+
+function initBrain() {
+  canvas = document.getElementById('brain-canvas');
+  ctx = canvas.getContext('2d');
+  resize();
+  window.addEventListener('resize', resize);
+
+  const cx = W() / 2, cy = H() / 2;
+
+  // Core node
+  const ideaLabel = IDEA_LABELS[answers.idea] || 'My Idea';
+  const northIcon = NORTH_ICONS[answers.north] || '💡';
+  nodes = [{
+    id: 0,
+    x: cx, y: cy,
+    vx: 0, vy: 0,
+    label: ideaLabel,
+    sublabel: northIcon + ' ' + (answers.north || 'vision'),
+    type: 'core',
+    r: 54,
+    color: 'var(--accent)',
+    glow: '#7c6fff',
+    pinned: true,
+    data: answers
+  }];
+  edges = [];
+  particles = [];
+
+  // Feature strands
+  const features = answers.features || [];
+  const featureCount = features.length;
+  features.forEach((f, i) => {
+    const angle = (i / featureCount) * Math.PI * 2 - Math.PI / 2;
+    const dist = 180 + Math.random() * 40;
+    const x = cx + Math.cos(angle) * dist;
+    const y = cy + Math.sin(angle) * dist;
+    const id = nodes.length;
+    nodes.push({
+      id, x, y, vx: (Math.random()-.5)*0.3, vy: (Math.random()-.5)*0.3,
+      label: FEATURE_LABELS[f] || f,
+      sublabel: 'Feature strand',
+      type: 'feature',
+      r: 30, color: '#ff6fb0', glow: '#ff6fb0',
+      pinned: false, data: {feature: f}
+    });
+    edges.push({from: 0, to: id, strength: 0.04});
+  });
+
+  // Audience strands
+  const audiences = answers.audience || [];
+  audiences.forEach((a, i) => {
+    const angle = ((i / Math.max(audiences.length, 1)) * Math.PI * 2) + 0.4;
+    const dist = 240 + Math.random() * 50;
+    const x = cx + Math.cos(angle) * dist;
+    const y = cy + Math.sin(angle) * dist;
+    const id = nodes.length;
+    nodes.push({
+      id, x, y, vx: (Math.random()-.5)*0.2, vy: (Math.random()-.5)*0.2,
+      label: a.charAt(0).toUpperCase() + a.slice(1),
+      sublabel: 'Audience',
+      type: 'audience',
+      r: 24, color: '#6fffd4', glow: '#6fffd4',
+      pinned: false, data: {audience: a}
+    });
+    edges.push({from: 0, to: id, strength: 0.025, dashed: true});
+  });
+
+  // Tech node
+  if (answers.techLevel) {
+    const id = nodes.length;
+    nodes.push({
+      id, x: cx - 220, y: cy + 60,
+      vx: 0, vy: 0,
+      label: ['nocode','No Code','lowcode','Low Code','frontend','Frontend','fullstack','Full-Stack']
+        [['nocode','lowcode','frontend','fullstack'].indexOf(answers.techLevel) * 2 + 1] || 'Stack',
+      sublabel: 'Tech approach',
+      type: 'feature',
+      r: 26, color: '#ff6fb0', glow: '#ff6fb0',
+      pinned: false, data: {stack: answers.techLevel}
+    });
+    edges.push({from: 0, to: id, strength: 0.03});
+  }
+
+  // Timeline node
+  if (answers.timeline) {
+    const id = nodes.length;
+    const tLabels = {asap:'Ship ASAP','1month':'1-Month Sprint','3months':'3-Month MVP','6months':'6 Months','year':'Long-Term','exploring':'Exploring'};
+    nodes.push({
+      id, x: cx + 220, y: cy + 80,
+      vx: 0, vy: 0,
+      label: tLabels[answers.timeline] || 'Timeline',
+      sublabel: 'Launch window',
+      type: 'feature',
+      r: 26, color: '#ff6fb0', glow: '#ff6fb0',
+      pinned: false, data: {timeline: answers.timeline}
+    });
+    edges.push({from: 0, to: id, strength: 0.03});
+  }
+
+  // Spawn some initial particles
+  for (let i = 0; i < 40; i++) spawnParticle();
+
+  updateStrandPanel();
+  canvas.addEventListener('mousemove', onMouseMove);
+  canvas.addEventListener('click', onClick);
+  canvas.addEventListener('mousedown', onMouseDown);
+  canvas.addEventListener('mouseup', onMouseUp);
+  canvas.addEventListener('wheel', onWheel, {passive: false});
+
+  animFrame = requestAnimationFrame(tick);
+}
+
+function resize() {
+  if (!canvas) return;
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+}
+
+function spawnParticle() {
+  particles.push({
+    x: Math.random() * W(),
+    y: Math.random() * H(),
+    vx: (Math.random() - .5) * 0.3,
+    vy: (Math.random() - .5) * 0.3,
+    r: Math.random() * 1.5 + 0.5,
+    alpha: Math.random() * 0.3 + 0.05,
+    color: ['#7c6fff','#ff6fb0','#6fffd4'][Math.floor(Math.random()*3)]
+  });
+}
+
+function tick() {
+  animFrame = requestAnimationFrame(tick);
+  draw();
+  simulate();
+}
+
+function simulate() {
+  const repulsion = 2800;
+  const damping = 0.92;
+
+  // Repulsion
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i], b = nodes[j];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+      const minDist = a.r + b.r + 60;
+      if (dist < minDist * 2.5) {
+        const force = repulsion / (dist * dist);
+        const fx = (dx / dist) * force;
+        const fy = (dy / dist) * force;
+        if (!a.pinned) { a.vx -= fx; a.vy -= fy; }
+        if (!b.pinned) { b.vx += fx; b.vy += fy; }
+      }
+    }
+  }
+
+  // Springs
+  edges.forEach(e => {
+    const a = nodes[e.from], b = nodes[e.to];
+    if (!a || !b) return;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+    const target = (a.r + b.r) * 3.2;
+    const force = (dist - target) * (e.strength || 0.04);
+    const fx = (dx / dist) * force;
+    const fy = (dy / dist) * force;
+    if (!a.pinned) { a.vx += fx; a.vy += fy; }
+    if (!b.pinned) { b.vx -= fx; b.vy -= fy; }
+  });
+
+  // Center gravity on non-core
+  nodes.forEach(n => {
+    if (n.pinned) return;
+    const cx = W()/2, cy = H()/2;
+    n.vx += (cx - n.x) * 0.0003;
+    n.vy += (cy - n.y) * 0.0003;
+    n.vx *= damping;
+    n.vy *= damping;
+    n.x += n.vx;
+    n.y += n.vy;
+  });
+
+  // Particles drift
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < 0) p.x = W();
+    if (p.x > W()) p.x = 0;
+    if (p.y < 0) p.y = H();
+    if (p.y > H()) p.y = 0;
+  });
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W(), H());
+
+  // Background gradient
+  const bg = ctx.createRadialGradient(W()/2, H()/2, 0, W()/2, H()/2, W() * 0.7);
+  bg.addColorStop(0, '#12102a');
+  bg.addColorStop(1, '#0d0d1a');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W(), H());
+
+  ctx.save();
+  ctx.translate(panX, panY);
+  ctx.scale(scale, scale);
+
+  // Particles
+  particles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color + Math.round(p.alpha * 255).toString(16).padStart(2,'0');
+    ctx.fill();
+  });
+
+  // Edges
+  edges.forEach(e => {
+    const a = nodes[e.from], b = nodes[e.to];
+    if (!a || !b) return;
+    ctx.save();
+    ctx.strokeStyle = e.dashed ? '#6fffd433' : '#7c6fff44';
+    ctx.lineWidth = e.dashed ? 1 : 1.5;
+    if (e.dashed) ctx.setLineDash([6, 8]);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+
+    // Curved
+    const mx = (a.x + b.x) / 2 + (b.y - a.y) * 0.15;
+    const my = (a.y + b.y) / 2 - (b.x - a.x) * 0.15;
+    ctx.quadraticCurveTo(mx, my, b.x, b.y);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // Nodes
+  nodes.forEach(n => {
+    const isHovered = hoveredNode && hoveredNode.id === n.id;
+    const isSelected = selectedNode && selectedNode.id === n.id;
+    const r = n.r + (isHovered ? 4 : 0);
+
+    // Glow
+    const glowR = r * (n.type === 'core' ? 2.8 : 2.2);
+    const glowGrad = ctx.createRadialGradient(n.x, n.y, r * 0.5, n.x, n.y, glowR);
+    const glowCol = n.glow || '#7c6fff';
+    glowGrad.addColorStop(0, glowCol + '55');
+    glowGrad.addColorStop(1, glowCol + '00');
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, glowR, 0, Math.PI * 2);
+    ctx.fillStyle = glowGrad;
+    ctx.fill();
+
+    // Ring for selected
+    if (isSelected) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r + 6, 0, Math.PI * 2);
+      ctx.strokeStyle = '#fff4';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Node circle
+    const grad = ctx.createRadialGradient(n.x - r*0.3, n.y - r*0.3, r*0.1, n.x, n.y, r);
+    if (n.type === 'core') {
+      grad.addColorStop(0, '#a89fff');
+      grad.addColorStop(0.5, '#7c6fff');
+      grad.addColorStop(1, '#4a3dcc');
+    } else if (n.type === 'audience') {
+      grad.addColorStop(0, '#a0ffe8');
+      grad.addColorStop(1, '#2acfaa');
+    } else if (n.type === 'forked') {
+      grad.addColorStop(0, '#ffe48a');
+      grad.addColorStop(1, '#c47f00');
+    } else {
+      grad.addColorStop(0, '#ffa8d0');
+      grad.addColorStop(1, '#d93c7a');
+    }
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Label
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff';
+    const fontSize = n.type === 'core' ? 13 : 11;
+    ctx.font = `700 ${fontSize}px Segoe UI,system-ui,sans-serif`;
+    // Wrap long labels
+    const words = n.label.split(' ');
+    if (words.length > 2 && r < 35) {
+      const line1 = words.slice(0, Math.ceil(words.length/2)).join(' ');
+      const line2 = words.slice(Math.ceil(words.length/2)).join(' ');
+      ctx.fillText(line1, n.x, n.y - 6);
+      ctx.fillText(line2, n.x, n.y + 8);
+    } else {
+      ctx.fillText(n.label, n.x, n.y);
+    }
+  });
+
+  ctx.restore();
+}
+
+function worldToScreen(x, y) {
+  return { x: x * scale + panX, y: y * scale + panY };
+}
+
+function screenToWorld(x, y) {
+  return { x: (x - panX) / scale, y: (y - panY) / scale };
+}
+
+function getNodeAt(sx, sy) {
+  const w = screenToWorld(sx, sy);
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const n = nodes[i];
+    const dx = n.x - w.x, dy = n.y - w.y;
+    if (Math.sqrt(dx*dx + dy*dy) < n.r + 8) return n;
+  }
+  return null;
+}
+
+function onMouseMove(e) {
+  const rect = canvas.getBoundingClientRect();
+  const sx = e.clientX - rect.left;
+  const sy = e.clientY - rect.top;
+
+  if (isPanning) {
+    panX += e.clientX - lastMouse.x;
+    panY += e.clientY - lastMouse.y;
+    lastMouse = {x: e.clientX, y: e.clientY};
+    return;
+  }
+
+  const hit = getNodeAt(sx, sy);
+  hoveredNode = hit;
+  canvas.style.cursor = hit ? 'pointer' : 'grab';
+
+  const tt = document.getElementById('node-tooltip');
+  if (hit) {
+    tt.classList.add('visible');
+    document.getElementById('tt-title').textContent = hit.label;
+    document.getElementById('tt-body').textContent = hit.sublabel || 'Click to explore this idea strand.';
+    const margin = 12;
+    let tx = e.clientX + margin;
+    let ty = e.clientY + margin;
+    if (tx + 260 > window.innerWidth) tx = e.clientX - 260 - margin;
+    if (ty + 140 > window.innerHeight) ty = e.clientY - 140 - margin;
+    tt.style.left = tx + 'px';
+    tt.style.top = ty + 'px';
+    tt._node = hit;
+  } else {
+    tt.classList.remove('visible');
+  }
+}
+
+function onClick(e) {
+  const rect = canvas.getBoundingClientRect();
+  const hit = getNodeAt(e.clientX - rect.left, e.clientY - rect.top);
+  selectedNode = hit || null;
+  if (hit) updateStrandPanel();
+}
+
+function onWheel(e) {
+  e.preventDefault();
+  const delta = -e.deltaY * 0.001;
+  const newScale = Math.max(0.3, Math.min(3, scale + delta));
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  panX = mx - (mx - panX) * (newScale / scale);
+  panY = my - (my - panY) * (newScale / scale);
+  scale = newScale;
+}
+
+function resetZoom() {
+  panX = 0; panY = 0; scale = 1;
+}
+
+function editNode() {
+  const tt = document.getElementById('node-tooltip');
+  if (!tt._node) return;
+  const n = tt._node;
+  const newLabel = prompt('Rename this strand:', n.label);
+  if (newLabel && newLabel.trim()) {
+    n.label = newLabel.trim();
+    updateStrandPanel();
+  }
+}
+
+function forkNode() {
+  const tt = document.getElementById('node-tooltip');
+  if (!tt._node) return;
+  const n = tt._node;
+  const id = nodes.length;
+  nodes.push({
+    id,
+    x: n.x + 100 + Math.random() * 60,
+    y: n.y + (Math.random() - .5) * 100,
+    vx: 1, vy: 0,
+    label: n.label + ' (fork)',
+    sublabel: 'Forked from: ' + n.label,
+    type: 'forked',
+    r: Math.max(20, n.r - 6),
+    color: 'var(--warn)', glow: '#fbbf24',
+    pinned: false,
+    data: {...n.data}
+  });
+  edges.push({from: n.id, to: id, strength: 0.05});
+  document.getElementById('node-tooltip').classList.remove('visible');
+  updateStrandPanel();
+}
+
+function expandNode() {
+  const tt = document.getElementById('node-tooltip');
+  if (!tt._node) return;
+  const n = tt._node;
+  const subIdeas = ['Why?','How?','Who benefits?','What could go wrong?','What if we doubled it?'];
+  const angle0 = Math.random() * Math.PI * 2;
+  subIdeas.slice(0, 3).forEach((s, i) => {
+    const angle = angle0 + (i / 3) * Math.PI * 2;
+    const id = nodes.length;
+    nodes.push({
+      id,
+      x: n.x + Math.cos(angle) * 110,
+      y: n.y + Math.sin(angle) * 110,
+      vx: 0, vy: 0,
+      label: s,
+      sublabel: 'Linked to: ' + n.label,
+      type: 'feature',
+      r: 20,
+      color: '#ff6fb0', glow: '#ff6fb0',
+      pinned: false,
+      data: {parent: n.label}
+    });
+    edges.push({from: n.id, to: id, strength: 0.06, dashed: true});
+  });
+  document.getElementById('node-tooltip').classList.remove('visible');
+  updateStrandPanel();
+}
+
+function addNewStrand() {
+  const label = prompt('Name your new idea strand:');
+  if (!label || !label.trim()) return;
+  const cx = W()/2, cy = H()/2;
+  const angle = Math.random() * Math.PI * 2;
+  const dist = 200 + Math.random() * 100;
+  const id = nodes.length;
+  nodes.push({
+    id,
+    x: cx + Math.cos(angle) * dist,
+    y: cy + Math.sin(angle) * dist,
+    vx: 0, vy: 0,
+    label: label.trim(),
+    sublabel: 'New strand',
+    type: 'feature',
+    r: 28, color: '#ff6fb0', glow: '#ff6fb0',
+    pinned: false,
+    data: {custom: true}
+  });
+  edges.push({from: 0, to: id, strength: 0.03});
+  updateStrandPanel();
+}
+
+function updateStrandPanel() {
+  const list = document.getElementById('strand-list');
+  list.innerHTML = '';
+  nodes.forEach(n => {
+    const div = document.createElement('div');
+    div.className = 'strand-item';
+    div.innerHTML = `<div class="strand-item-title">${n.label}</div>
+      <div class="strand-item-meta">${n.sublabel || n.type}</div>`;
+    div.onclick = () => {
+      selectedNode = n;
+      panX = W()/2 - n.x * scale;
+      panY = H()/2 - n.y * scale;
+    };
+    list.appendChild(div);
+  });
+}
+
+let panelOpen = false;
+function togglePanel() {
+  panelOpen = !panelOpen;
+  document.getElementById('strand-panel').classList.toggle('open', panelOpen);
+}
+
+// ── SUPABASE INTEGRATION ──────────────────────────────────────────────────
+// Replace these two values with your project's keys:
+//   Supabase Dashboard → Project Settings → API
+const SB_URL     = 'https://YOUR_PROJECT_ID.supabase.co';
+const SB_ANON    = 'YOUR_ANON_KEY';
+
+let currentStormId = null;  // set after first save
+
+async function saveBrain() {
+  const btn = document.getElementById('save-btn');
+  btn.textContent = '⏳ Saving…';
+  btn.disabled = true;
+  try {
+    // 1. Create or reuse the brainstorm row
+    if (!currentStormId) {
+      const ideaLabel = (answers.idea || 'idea').replace(/^\w/, c => c.toUpperCase());
+      const rows = await sbPost('brainstorms', {
+        title: ideaLabel + ' Brainstorm',
+        answers,
+        user_id: currentUserId()
+      });
+      currentStormId = rows[0].id;
+    }
+
+    // 2. Replace nodes
+    await sbDelete('nodes', `storm_id=eq.${currentStormId}`);
+    const nodeRows = nodes.map(n => ({
+      storm_id: currentStormId,
+      label:    n.label,
+      sublabel: n.sublabel ?? null,
+      type:     n.type === 'core' ? 'core'
+              : n.type === 'audience' ? 'audience'
+              : n.type === 'forked' ? 'forked'
+              : 'feature',
+      x: Math.round(n.x),
+      y: Math.round(n.y),
+      radius: n.r,
+      data: n.data ?? {}
+    }));
+    const savedNodes = await sbPost('nodes', nodeRows);
+
+    // 3. Build canvas-index → db-id map
+    const idMap = {};
+    nodes.forEach((n, i) => { if (savedNodes[i]) idMap[n.id] = savedNodes[i].id; });
+
+    // 4. Replace edges
+    await sbDelete('edges', `storm_id=eq.${currentStormId}`);
+    const edgeRows = edges
+      .map(e => ({
+        storm_id:  currentStormId,
+        from_node: idMap[e.from],
+        to_node:   idMap[e.to],
+        strength:  e.strength ?? 0.04,
+        dashed:    e.dashed ?? false
+      }))
+      .filter(r => r.from_node && r.to_node);
+    if (edgeRows.length) await sbPost('edges', edgeRows);
+
+    btn.textContent = '✅ Saved';
+    setTimeout(() => { btn.textContent = '💾 Save'; btn.disabled = false; }, 2000);
+  } catch (err) {
+    console.error('Save failed:', err);
+    btn.textContent = '❌ Failed';
+    btn.style.borderColor = '#f87171';
+    setTimeout(() => {
+      btn.textContent = '💾 Save';
+      btn.style.borderColor = '#7c6fff';
+      btn.disabled = false;
+    }, 3000);
+  }
+}
+
+// ── MY BRAINSTORMS LIBRARY ────────────────────────────────────────────────
+
+const IDEA_EMOJI = {
+  ecommerce:'🛒', saas:'☁️', mobile:'📱', content:'📰',
+  marketplace:'🏪', tool:'🔧', game:'🎮', community:'👥', ai:'🤖', other:'✨'
+};
+const NORTH_LABEL = {
+  speed:'⚡ Speed', ux:'✨ Experience', price:'💰 Price',
+  trust:'🛡 Trust', community:'🌟 Community'
+};
+
+async function openMyBrainstorms() {
+  showScreen('screen-library');
+  // Reset search + filters
+  const searchEl = document.getElementById('lib-search');
+  if (searchEl) searchEl.value = '';
+  const sortEl = document.getElementById('lib-sort');
+  if (sortEl) sortEl.value = 'newest';
+  _activeFilters.forEach(t => document.getElementById('fc-'+t)?.classList.remove('on'));
+  _activeFilters.clear();
+  document.getElementById('lib-count').textContent = '';
+
+  const body = document.getElementById('library-body');
+  body.className = 'library-loading';
+  body.innerHTML = '<div class="spinner"></div> Loading…';
+
+  try {
+    const rows = await sbGet(
+      'brainstorms?select=id,title,answers,created_at,nodes(count),edges(count)&order=created_at.desc'
+    );
+    cacheStorms(rows);
+    renderLibrary(rows);
+  } catch (err) {
+    body.className = '';
+    body.innerHTML = `<div class="library-empty">
+      <div class="library-empty-icon">⚠️</div>
+      <div>Could not load — check your Supabase keys.</div>
+      <div style="font-size:0.75rem;margin-top:0.5rem;color:#f87171">${err.message}</div>
+    </div>`;
+  }
+}
+
+function renderLibrary(rows) {
+  const body = document.getElementById('library-body');
+  if (!rows || !rows.length) {
+    body.className = 'library-empty';
+    body.innerHTML = `<div class="library-empty-icon">🧠</div>
+      <div>No brainstorms yet.</div>
+      <div style="margin-top:0.8rem">
+        <button class="btn-primary" style="font-size:0.9rem;padding:0.6rem 1.8rem" onclick="startGrill()">Start your first one →</button>
+      </div>`;
+    return;
+  }
+
+  body.className = 'library-grid';
+  body.innerHTML = '';
+
+  rows.forEach(storm => {
+    const a = storm.answers || {};
+    const emoji = IDEA_EMOJI[a.idea] || '💡';
+    const north = NORTH_LABEL[a.north] || '';
+    const feats = Array.isArray(a.features) ? a.features.slice(0, 3) : [];
+    const date = new Date(storm.created_at).toLocaleDateString(undefined, {month:'short',day:'numeric',year:'numeric'});
+
+    const nodeCount = Array.isArray(storm.nodes) ? storm.nodes[0]?.count ?? 0 : 0;
+    const edgeCount = Array.isArray(storm.edges) ? storm.edges[0]?.count ?? 0 : 0;
+    const countBadge = `<span style="margin-left:auto;font-size:0.68rem;color:var(--muted);white-space:nowrap">⬡ ${nodeCount} · ↔ ${edgeCount}</span>`;
+
+    const card = document.createElement('div');
+    card.className = 'storm-card';
+    card.innerHTML = `
+      <canvas class="storm-thumb" width="240" height="70"></canvas>
+      <button class="storm-delete" title="Delete" onclick="deleteStorm(event,'${storm.id}',this)">🗑</button>
+      <div class="storm-card-title" ondblclick="startRename(event,'${storm.id}',this)" title="Double-click to rename">${emoji} ${escHtml(storm.title)}</div>
+      <div class="storm-card-meta" style="display:flex;align-items:center;gap:0.4rem">${date}${north ? ' · ' + north : ''}${countBadge}</div>
+      <div class="storm-card-tags">
+        ${feats.map(f => `<span class="storm-tag pink">${escHtml(f)}</span>`).join('')}
+        ${(Array.isArray(a.audience) ? a.audience.slice(0,2) : []).map(au => `<span class="storm-tag">${escHtml(au)}</span>`).join('')}
+      </div>`;
+    card.addEventListener('click', () => loadStorm(storm.id));
+    body.appendChild(card);
+    // Draw thumbnail after card is in DOM
+    drawThumb(card.querySelector('.storm-thumb'), storm.answers || {});
+  });
+  updateLibCount();
+}
+
+// ── SEARCH / FILTER ──────────────────────────────────────────────────────
+
+// -- THUMBNAIL RENDERER ---------------------------------------------------
+function drawThumb(canvas, answers) {
+  const W = canvas.width, H = canvas.height;
+  const ctx = canvas.getContext('2d');
+
+  // Background
+  ctx.fillStyle = '#0d0d1a';
+  ctx.fillRect(0, 0, W, H);
+
+  const cx = W / 2, cy = H / 2;
+  const features = Array.isArray(answers.features) ? answers.features : [];
+  const audience = Array.isArray(answers.audience) ? answers.audience : [];
+  const dots = [...features.map(f => ({c:'#ff6fb0', r:5})),
+                 ...audience.map(a => ({c:'#6fffd4', r:4}))];
+  const total = dots.length;
+
+  // Draw edges first
+  dots.forEach((d, i) => {
+    const angle = (i / Math.max(total, 1)) * Math.PI * 2 - Math.PI / 2;
+    const dist = Math.min(W, H) * 0.33;
+    const x = cx + Math.cos(angle) * dist;
+    const y = cy + Math.sin(angle) * dist;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(x, y);
+    ctx.strokeStyle = d.c + '44';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+
+  // Draw satellite nodes
+  dots.forEach((d, i) => {
+    const angle = (i / Math.max(total, 1)) * Math.PI * 2 - Math.PI / 2;
+    const dist = Math.min(W, H) * 0.33;
+    const x = cx + Math.cos(angle) * dist;
+    const y = cy + Math.sin(angle) * dist;
+    // Glow
+    const g = ctx.createRadialGradient(x, y, 1, x, y, d.r * 2.5);
+    g.addColorStop(0, d.c + '88');
+    g.addColorStop(1, d.c + '00');
+    ctx.beginPath();
+    ctx.arc(x, y, d.r * 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+    // Dot
+    ctx.beginPath();
+    ctx.arc(x, y, d.r, 0, Math.PI * 2);
+    ctx.fillStyle = d.c;
+    ctx.fill();
+  });
+
+  // Core node glow
+  const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, 18);
+  cg.addColorStop(0, '#a89fff');
+  cg.addColorStop(0.5, '#7c6fff');
+  cg.addColorStop(1, '#7c6fff00');
+  ctx.beginPath();
+  ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+  ctx.fillStyle = cg;
+  ctx.fill();
+  // Core dot
+  ctx.beginPath();
+  ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+}
+
+let _allStorms = [];          // cached full list from last fetch
+let _activeFilters = new Set(); // active idea-type filters
+
+// Called by openMyBrainstorms after renderLibrary
+function cacheStorms(rows) { _allStorms = rows || []; }
+
+function toggleFilter(type) {
+  const btn = document.getElementById('fc-' + type);
+  if (_activeFilters.has(type)) {
+    _activeFilters.delete(type);
+    btn?.classList.remove('on');
+  } else {
+    _activeFilters.add(type);
+    btn?.classList.add('on');
+  }
+  filterLibrary();
+}
+
+function filterLibrary() {
+  const q = (document.getElementById('lib-search')?.value || '').toLowerCase();
+  const sortVal = document.getElementById('lib-sort')?.value || 'newest';
+  const grid = document.getElementById('library-body');
+  if (!grid || grid.className !== 'library-grid') return;
+
+  // Build list of {card, storm} pairs
+  const cards = Array.from(grid.querySelectorAll('.storm-card'));
+  const pairs = cards.map((card, i) => ({ card, storm: _allStorms[i] }))
+                     .filter(p => p.storm);
+
+  // Filter
+  const visible = pairs.filter(({ card, storm }) => {
+    const a = storm.answers || {};
+    const haystack = [
+      storm.title,
+      ...(Array.isArray(a.features) ? a.features : []),
+      ...(Array.isArray(a.audience) ? a.audience : []),
+      a.idea || '', a.north || ''
+    ].join(' ').toLowerCase();
+    const textMatch = !q || haystack.includes(q);
+    const filterMatch = _activeFilters.size === 0 || _activeFilters.has(a.idea);
+    const show = textMatch && filterMatch;
+    card.style.display = show ? '' : 'none';
+    return show;
+  });
+
+  // Sort visible cards by moving DOM nodes
+  const sorted = [...visible].sort((x, y) => {
+    const ax = x.storm, ay = y.storm;
+    if (sortVal === 'newest') return new Date(ay.created_at) - new Date(ax.created_at);
+    if (sortVal === 'oldest') return new Date(ax.created_at) - new Date(ay.created_at);
+    if (sortVal === 'nodes') {
+      const nx = Array.isArray(ax.nodes) ? (ax.nodes[0]?.count ?? 0) : 0;
+      const ny = Array.isArray(ay.nodes) ? (ay.nodes[0]?.count ?? 0) : 0;
+      return ny - nx;
+    }
+    if (sortVal === 'az') return ax.title.localeCompare(ay.title);
+    return 0;
+  });
+  sorted.forEach(({ card }) => grid.appendChild(card)); // re-insert in sort order
+
+  updateLibCount(visible.length);
+}
+
+function updateLibCount(n) {
+  const el = document.getElementById('lib-count');
+  if (!el) return;
+  const total = _allStorms.length;
+  if (n === undefined) n = total;
+  el.textContent = n === total
+    ? `${total} brainstorm${total !== 1 ? 's' : ''}`
+    : `${n} of ${total} shown`;
+}
+
+async function loadStorm(stormId) {
+  const body = document.getElementById('library-body');
+  body.className = 'library-loading';
+  body.innerHTML = '<div class="spinner"></div> Loading brain…';
+
+  try {
+    const [stormRows, nodeRows, edgeRows] = await Promise.all([
+      sbGet(`brainstorms?id=eq.${stormId}&select=*`),
+      sbGet(`nodes?storm_id=eq.${stormId}&select=*`),
+      sbGet(`edges?storm_id=eq.${stormId}&select=*`)
+    ]);
+
+    const storm = stormRows[0];
+    if (!storm) throw new Error('Not found');
+
+    // Restore answers + stormId
+    Object.assign(answers, storm.answers || {});
+    currentStormId = stormId;
+
+    showScreen('screen-brain');
+    setTimeout(() => {
+      initBrainFromDB(nodeRows, edgeRows);
+    }, 100);
+  } catch (err) {
+    body.className = 'library-empty';
+    body.innerHTML = `<div class="library-empty-icon">⚠️</div><div>${err.message}</div>`;
+  }
+}
+
+function initBrainFromDB(nodeRows, edgeRows) {
+  canvas = document.getElementById('brain-canvas');
+  ctx = canvas.getContext('2d');
+  resize();
+
+  // Build a local-id → DB row map; use array index as canvas id
+  nodes = nodeRows.map((n, i) => ({
+    id: i,
+    dbId: n.id,
+    x: n.x || (canvas.width / 2 + (Math.random() - .5) * 300),
+    y: n.y || (canvas.height / 2 + (Math.random() - .5) * 200),
+    vx: 0, vy: 0,
+    label: n.label,
+    sublabel: n.sublabel || n.type,
+    type: n.type,
+    r: n.radius || 28,
+    color: n.type === 'core' ? '#7c6fff' : n.type === 'audience' ? '#6fffd4' : n.type === 'forked' ? '#fbbf24' : '#ff6fb0',
+    glow:  n.type === 'core' ? '#7c6fff' : n.type === 'audience' ? '#6fffd4' : n.type === 'forked' ? '#fbbf24' : '#ff6fb0',
+    pinned: n.type === 'core',
+    data: n.data || {}
+  }));
+
+  // Build dbId → canvas id map for edges
+  const dbToCanvas = {};
+  nodeRows.forEach((n, i) => { dbToCanvas[n.id] = i; });
+
+  edges = edgeRows
+    .map(e => ({
+      from: dbToCanvas[e.from_node],
+      to:   dbToCanvas[e.to_node],
+      strength: e.strength || 0.04,
+      dashed: e.dashed || false
+    }))
+    .filter(e => e.from !== undefined && e.to !== undefined);
+
+  particles = [];
+  for (let i = 0; i < 40; i++) spawnParticle();
+
+  updateStrandPanel();
+
+  window.removeEventListener('resize', resize);
+  window.addEventListener('resize', resize);
+  canvas.removeEventListener('mousemove', onMouseMove);
+  canvas.removeEventListener('click', onClick);
+  canvas.removeEventListener('mousedown', onMouseDown);
+  canvas.removeEventListener('mouseup', onMouseUp);
+  canvas.removeEventListener('wheel', onWheel);
+
+  canvas.addEventListener('mousemove', onMouseMove);
+  canvas.addEventListener('click', onClick);
+  canvas.addEventListener('mousedown', onMouseDown);
+  canvas.addEventListener('mouseup', onMouseUp);
+  canvas.addEventListener('wheel', onWheel, { passive: false });
+
+  if (animFrame) cancelAnimationFrame(animFrame);
+  animFrame = requestAnimationFrame(tick);
+}
+
+function startRename(evt, stormId, titleEl) {
+  evt.stopPropagation();
+  const card = titleEl.closest('.storm-card');
+  // Pull out just the text (strip leading emoji + space the renderLibrary added)
+  const currentTitle = titleEl.textContent.replace(/^\S+\s/, '');
+
+  const input = document.createElement('input');
+  input.className = 'rename-input';
+  input.value = currentTitle;
+  titleEl.replaceWith(input);
+  input.focus();
+  input.select();
+
+  async function commit() {
+    const newTitle = input.value.trim() || currentTitle;
+    // Replace input with updated title span
+    const emoji = titleEl.textContent.match(/^\S+/)?.[0] ?? '??';
+    const newEl = document.createElement('div');
+    newEl.className = 'storm-card-title';
+    newEl.title = 'Double-click to rename';
+    newEl.textContent = emoji + ' ' + newTitle;
+    newEl.ondblclick = (e) => startRename(e, stormId, newEl);
+    input.replaceWith(newEl);
+
+    if (newTitle === currentTitle) return;
+    try {
+      await fetch(`${SB_URL}/rest/v1/brainstorms?id=eq.${stormId}`, {
+        method: 'PATCH',
+        headers: {
+          apikey: SB_ANON,
+          Authorization: `Bearer ${getToken()}`,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify({ title: newTitle })
+      });
+    } catch(e) { console.warn('Rename failed', e); }
+  }
+
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+    if (e.key === 'Escape') { input.value = currentTitle; input.blur(); }
+  });
+  // Prevent card click from firing while editing
+  input.addEventListener('click', e => e.stopPropagation());
+}
+
+async function deleteStorm(evt, stormId, btn) {
+  evt.stopPropagation();
+  btn.textContent = '⏳';
+  try {
+    await sbDelete('brainstorms', `id=eq.${stormId}`);
+    btn.closest('.storm-card').remove();
+    // If grid is now empty, re-render empty state
+    if (!document.querySelector('.storm-card')) {
+      renderLibrary([]);
+    }
+  } catch {
+    btn.textContent = '🗑';
+  }
+}
+
+// ── Shared fetch helpers (GET + DELETE) ──────────────────────────────────
+
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Fix mousedown/up handlers to be named so initBrainFromDB can remove them
+function onMouseDown(e) { isPanning = true; lastMouse = {x: e.clientX, y: e.clientY}; }
+function onMouseUp()    { isPanning = false; }
+
+// ── AUTH ─────────────────────────────────────────────────────────────────
+
+let authMode = 'signin';  // 'signin' | 'signup'
+
+function switchAuthTab(mode) {
+  authMode = mode;
+  document.getElementById('tab-signin').classList.toggle('active', mode === 'signin');
+  document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
+  document.getElementById('auth-submit').textContent = mode === 'signin' ? 'Sign In' : 'Create Account';
+  document.getElementById('auth-error').textContent = '';
+}
+
+async function submitAuth() {
+  const email    = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const errEl    = document.getElementById('auth-error');
+  const btn      = document.getElementById('auth-submit');
+
+  if (!email || !password) { errEl.textContent = 'Enter email and password.'; return; }
+
+  btn.disabled = true;
+  btn.textContent = '…';
+  errEl.textContent = '';
+
+  try {
+    const endpoint = authMode === 'signup'
+      ? `${SB_URL}/auth/v1/signup`
+      : `${SB_URL}/auth/v1/token?grant_type=password`;
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { apikey: SB_ANON, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+
+    if (data.error || data.error_description || data.msg) {
+      throw new Error(data.error_description || data.msg || data.error || 'Auth failed');
+    }
+    if (!data.access_token) {
+      // Sign-up confirmation email sent
+      errEl.style.color = 'var(--ok)';
+      errEl.textContent = 'Check your email to confirm your account, then sign in.';
+      switchAuthTab('signin');
+      btn.disabled = false;
+      btn.textContent = 'Sign In';
+      return;
+    }
+
+    // Store session
+    localStorage.setItem('sb-session', JSON.stringify(data));
+    showScreen('screen-welcome');
+  } catch (err) {
+    errEl.style.color = 'var(--danger)';
+    errEl.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = authMode === 'signin' ? 'Sign In' : 'Create Account';
+  }
+}
+
+function signOutUser() {
+  localStorage.removeItem('sb-session');
+  showScreen('screen-auth');
+}
+
+function getToken() {
+  try {
+    const s = JSON.parse(localStorage.getItem('sb-session') || 'null');
+    return s?.access_token ?? SB_ANON;
+  } catch { return SB_ANON; }
+}
+
+function currentUserId() {
+  try {
+    const s = JSON.parse(localStorage.getItem('sb-session') || 'null');
+    return s?.user?.id ?? null;
+  } catch { return null; }
+}
+
+// Override sbPost and sbGet to use the session token
+async function sbPost(table, body, extraHeaders = {}) {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}`, {
+    method: 'POST',
+    headers: {
+      apikey: SB_ANON,
+      Authorization: `Bearer ${getToken()}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=representation',
+      ...extraHeaders
+    },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+async function sbGet(path) {
+  const r = await fetch(`${SB_URL}/rest/v1/${path}`, {
+    headers: {
+      apikey: SB_ANON,
+      Authorization: `Bearer ${getToken()}`,
+      Accept: 'application/json'
+    }
+  });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+async function sbDelete(table, filter) {
+  await fetch(`${SB_URL}/rest/v1/${table}?${filter}`, {
+    method: 'DELETE',
+    headers: { apikey: SB_ANON, Authorization: `Bearer ${getToken()}` }
+  });
+}
+
+// Inject user_id when creating a brainstorm
+const _origSaveBrain = saveBrain;
+
+// Patch createBrainstorm call inside saveBrain to include user_id
+// (saveBrain is defined above and uses sbPost directly — we override sbPost above
+//  so the token is correct; user_id is added here by patching the payload)
+const _sbPostOrig = sbPost; // already the auth-aware version above
+
+// On page load: check for existing session → skip auth if already signed in
+// -- THEME TOGGLE ---------------------------------------------------------
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('light-mode');
+  localStorage.setItem('bs-theme', isLight ? 'light' : 'dark');
+  const icon = isLight ? '??' : '??';
+  ['theme-toggle-btn','welcome-theme-btn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = icon;
+  });
+}
+
+(function applySavedTheme() {
+  if (localStorage.getItem('bs-theme') === 'light') {
+    document.body.classList.add('light-mode');
+    ['theme-toggle-btn','welcome-theme-btn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '??';
+    });
+  }
+})();
+
+// -- KEYBOARD SHORTCUTS ---------------------------------------------------
+// N = new strand (brain screen only)
+// S = save       (brain screen only)
+// Esc = back / close panel
+document.addEventListener('keydown', function(e) {
+  // Ignore when user is typing in an input / textarea
+  const tag = document.activeElement?.tagName?.toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+  const brainActive = document.getElementById('screen-brain')?.classList.contains('active');
+  const grillActive = document.getElementById('screen-grill')?.classList.contains('active');
+  const libActive   = document.getElementById('screen-library')?.classList.contains('active');
+
+  if (e.key === 'n' || e.key === 'N') {
+    if (brainActive) { e.preventDefault(); addNewStrand(); }
+  }
+
+  if (e.key === 's' || e.key === 'S') {
+    if (brainActive && !e.ctrlKey && !e.metaKey) { e.preventDefault(); saveBrain(); }
+    // Ctrl/Cmd+S also saves
+    if (brainActive && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveBrain(); }
+  }
+
+  if (e.key === 'Escape') {
+    if (brainActive) {
+      // Close panel first; if already closed, go back to welcome
+      if (panelOpen) { togglePanel(); }
+      else { showScreen('screen-welcome'); }
+    } else if (grillActive && currentStep > 0) {
+      prevStep(currentStep);
+    } else if (libActive) {
+      showScreen('screen-welcome');
+    } else if (document.getElementById('screen-auth')?.classList.contains('active')) {
+      // nothing to escape from on auth
+    }
+  }
+
+  if (e.key === '?' && !e.shiftKey) {
+    if (brainActive) showKeyHelp();
+  }
+});
+
+function showKeyHelp() {
+  const existing = document.getElementById('key-help');
+  if (existing) { existing.remove(); return; }
+  const div = document.createElement('div');
+  div.id = 'key-help';
+  div.style.cssText = 'position:fixed;bottom:3.5rem;left:1rem;background:rgba(13,13,26,0.95);border:1px solid var(--accent);border-radius:12px;padding:0.9rem 1.2rem;font-size:0.78rem;color:var(--text);z-index:200;line-height:2;backdrop-filter:blur(8px)';
+  div.innerHTML = `
+    <div style="font-weight:700;color:var(--accent);margin-bottom:0.3rem">?? Shortcuts</div>
+    <div><kbd style="background:var(--border);border-radius:4px;padding:0 5px">N</kbd> New strand</div>
+    <div><kbd style="background:var(--border);border-radius:4px;padding:0 5px">S</kbd> Save brain</div>
+    <div><kbd style="background:var(--border);border-radius:4px;padding:0 5px">Esc</kbd> Back / close panel</div>
+    <div><kbd style="background:var(--border);border-radius:4px;padding:0 5px">?</kbd> Toggle this help</div>
+  `;
+  document.body.appendChild(div);
+  setTimeout(() => div.remove(), 5000);
+}
+
+(function checkSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem('sb-session') || 'null');
+    if (s && s.access_token) {
+      // Session exists — go straight to welcome
+      showScreen('screen-welcome');
+      return;
+    }
+  } catch {}
+  // No session → show auth screen
+  showScreen('screen-auth');
+})();
+</script>
+</body>
+</html>
