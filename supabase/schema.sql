@@ -11,6 +11,7 @@ create table if not exists brainstorms (
   user_id     uuid references auth.users(id) on delete cascade,
   title       text not null default 'Untitled Brain',
   answers     jsonb not null default '{}',
+  is_public   boolean not null default false,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
@@ -172,7 +173,25 @@ create policy "own edges"
     where b.id = edges.storm_id and b.user_id = auth.uid()
   ));
 
--- Question bank is public read
-create policy "public question_bank"
-  on question_bank for select
-  using (true);
+-- Public read policy for shared brains (anon can read is_public=true rows)
+create policy "public shared brainstorms"
+  on brainstorms for select
+  using (is_public = true);
+
+create policy "public shared nodes"
+  on nodes for select
+  using (exists (
+    select 1 from brainstorms b
+    where b.id = nodes.storm_id and b.is_public = true
+  ));
+
+create policy "public shared edges"
+  on edges for select
+  using (exists (
+    select 1 from brainstorms b
+    where b.id = edges.storm_id and b.is_public = true
+  ));
+
+-- If adding to an existing database, run this migration first:
+-- alter table brainstorms add column if not exists is_public boolean not null default false;
+

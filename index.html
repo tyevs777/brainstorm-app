@@ -696,6 +696,67 @@
     display: flex;
     align-items: center;
   }
+  /* -- SHARE -- */
+  .share-toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(0);
+    background: rgba(13,13,26,0.97);
+    border: 1px solid var(--accent3);
+    border-radius: 12px;
+    padding: 0.8rem 1.4rem;
+    color: var(--text);
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    z-index: 300;
+    box-shadow: 0 0 24px rgba(111,255,212,0.2);
+    animation: toastIn 0.3s ease;
+    white-space: nowrap;
+  }
+  @keyframes toastIn {
+    from { opacity:0; transform: translateX(-50%) translateY(12px); }
+    to   { opacity:1; transform: translateX(-50%) translateY(0); }
+  }
+  .share-url {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.8rem;
+    color: var(--accent3);
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: monospace;
+  }
+  .share-copy-btn {
+    background: rgba(111,255,212,0.15);
+    border: 1px solid var(--accent3);
+    color: var(--accent3);
+    border-radius: 6px;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .share-copy-btn:hover { background: rgba(111,255,212,0.3); }
+  .readonly-banner {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: rgba(124,111,255,0.15);
+    border-bottom: 1px solid var(--accent);
+    color: var(--accent);
+    text-align: center;
+    font-size: 0.8rem;
+    padding: 0.4rem;
+    z-index: 50;
+    backdrop-filter: blur(4px);
+  }
+
 </style>
 </head>
 <body>
@@ -956,6 +1017,7 @@
       <button class="hud-btn" onclick="togglePanel()">≡ Strands</button>
       <button class="hud-btn" onclick="resetZoom()">⊙ Reset</button>
       <button class="hud-btn" id="save-btn" onclick="saveBrain()" style="border-color:#7c6fff;color:#a89fff">💾 Save</button>
+      <button class="hud-btn" id="share-btn" onclick="shareLink()" style="border-color:#6fffd4;color:#6fffd4">🔗 Share</button>
       <button class="hud-btn" onclick="goBack()">← New Idea</button>
     </div>
   </div>
@@ -2186,6 +2248,115 @@ function toggleTheme() {
   }
 })();
 
+// -- SHARE LINK ------------------------------------------------------------
+// Shares a read-only view via ?view=<stormId> in the URL.
+// Requires a Supabase RLS policy allowing anon SELECT on brainstorms/nodes/edges
+// when is_public = true. See supabase/schema.sql for the ALTER TABLE commands.
+
+async function shareLink() {
+  const btn = document.getElementById('share-btn');
+  if (!currentStormId) {
+    // Auto-save first
+    btn.textContent = '? Saving�';
+    btn.disabled = true;
+    await saveBrain();
+    btn.disabled = false;
+  }
+  if (!currentStormId) { btn.textContent = '?? Share'; return; }
+
+  // Mark as public
+  try {
+    await fetch(`${SB_URL}/rest/v1/brainstorms?id=eq.${currentStormId}`, {
+      method: 'PATCH',
+      headers: {
+        apikey: SB_ANON,
+        Authorization: `Bearer ${getToken()}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify({ is_public: true })
+    });
+  } catch(e) { console.warn('Could not mark public', e); }
+
+  const url = `${location.origin}${location.pathname}?view=${currentStormId}`;
+  showShareToast(url);
+  btn.textContent = '?? Share';
+}
+
+function showShareToast(url) {
+  const existing = document.getElementById('share-toast');
+  if (existing) existing.remove();
+
+  const toast = document.createElement('div');
+  toast.id = 'share-toast';
+  toast.className = 'share-toast';
+  toast.innerHTML = `
+    <span>?? Share link</span>
+    <span class="share-url" title="${url}">${url}</span>
+    <button class="share-copy-btn" onclick="copyShareUrl('${url}',this)">Copy</button>
+    <button onclick="document.getElementById('share-toast').remove()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;line-height:1">?</button>
+  `;
+  document.body.appendChild(toast);
+  setTimeout(() => toast?.remove(), 12000);
+}
+
+function copyShareUrl(url, btn) {
+  navigator.clipboard.writeText(url).then(() => {
+    btn.textContent = '? Copied';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+  });
+}
+
+// -- READ-ONLY VIEW --------------------------------------------------------
+// If the page loads with ?view=<id>, skip auth and show that brain read-only.
+
+(function checkViewParam() {
+  const params = new URLSearchParams(location.search);
+  const viewId = params.get('view');
+  if (!viewId) return;
+
+  // Show brain screen immediately, load without auth
+  document.addEventListener('DOMContentLoaded', () => {}, {once:true});
+  window._viewMode = viewId;
+})();
+
+async function maybeLoadViewMode() {
+  if (!window._viewMode) return false;
+  const stormId = window._viewMode;
+
+  showScreen('screen-brain');
+  setTimeout(async () => {
+    // Add read-only banner
+    const banner = document.createElement('div');
+    banner.className = 'readonly-banner';
+    banner.textContent = '?? Read-only shared view � sign in to build your own brain';
+    document.body.prepend(banner);
+
+    // Hide edit controls
+    ['save-btn','share-btn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+
+    try {
+      const [stormRows, nodeRows, edgeRows] = await Promise.all([
+        sbGet(`brainstorms?id=eq.${stormId}&select=*&is_public=eq.true`),
+        sbGet(`nodes?storm_id=eq.${stormId}&select=*`),
+        sbGet(`edges?storm_id=eq.${stormId}&select=*`)
+      ]);
+      if (!stormRows?.length) {
+        banner.textContent = '?? Brain not found or not shared publicly.';
+        return;
+      }
+      Object.assign(answers, stormRows[0].answers || {});
+      initBrainFromDB(nodeRows, edgeRows);
+    } catch(err) {
+      banner.textContent = '?? Could not load: ' + err.message;
+    }
+  }, 150);
+  return true;
+}
+
 // -- KEYBOARD SHORTCUTS ---------------------------------------------------
 // N = new strand (brain screen only)
 // S = save       (brain screen only)
@@ -2246,6 +2417,9 @@ function showKeyHelp() {
 }
 
 (function checkSession() {
+  // View mode takes priority over auth
+  if (window._viewMode) { maybeLoadViewMode(); return; }
+
   try {
     const s = JSON.parse(localStorage.getItem('sb-session') || 'null');
     if (s && s.access_token) {
